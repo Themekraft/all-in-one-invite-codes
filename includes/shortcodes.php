@@ -235,7 +235,14 @@ function all_in_one_invite_codes_list_codes_not_assigend( $attr ) {
 	if ( ! empty( $generated_codes ) ) {
 		$no_codes_unassigned_found = true;
 		foreach ( $generated_codes as $unassigned_codes ) {
+			// Only codes that can still be used: active, and with uses left for multiple use codes.
+			if ( ! all_in_one_invite_codes_is_valide( (int) $unassigned_codes ) ) {
+				continue;
+			}
 			$single_invite_code = get_post_meta( (int) $unassigned_codes, 'all_in_one_invite_codes_options', true );
+			if ( isset( $single_invite_code['multiple_use'] ) && ( ! isset( $single_invite_code['generate_codes'] ) || (int) $single_invite_code['generate_codes'] <= 0 ) ) {
+				continue;
+			}
 			if ( empty( $single_invite_code['email'] ) ) {
 				$no_codes_unassigned_found = false;
 				printf(
