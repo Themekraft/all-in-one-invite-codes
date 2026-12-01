@@ -96,7 +96,7 @@ function all_in_one_invite_codes_sanitize_general( $input ) {
 		$out['generate_codes_amount'] = (string) absint( $input['generate_codes_amount'] );
 	}
 	if ( isset( $input['character_length'] ) ) {
-		$out['character_length'] = (string) max( 5, absint( $input['character_length'] ) );
+		$out['character_length'] = (string) min( 32, max( 12, absint( $input['character_length'] ) ) );
 	}
 	// Added to this form by All in One Invite Codes WooCommerce.
 	if ( isset( $input['woo_registration'] ) ) {
@@ -170,7 +170,7 @@ function all_in_one_invite_codes_settings_page_tabs_content() {
 						$all_in_one_invite_codes_general = array(
 							'default_registration'  => 'enabled',
 							'generate_codes_amount' => '5',
-							'character_length'      => '5',
+							'character_length'      => '12',
 						);
 						add_option( 'all_in_one_invite_codes_general', $all_in_one_invite_codes_general, '', 'yes' );
 					}
@@ -236,8 +236,9 @@ function all_in_one_invite_codes_settings_page_tabs_content() {
 												<input type="number"
 													   name="all_in_one_invite_codes_general[character_length]"
 													   id="all_in_one_invite_codes_general_character_length"
-													   min="5"
-													   value="<?php echo isset( $all_in_one_invite_codes_general['character_length'] ) ? esc_attr( $all_in_one_invite_codes_general['character_length'] ) : '5'; ?>">
+													   min="12"
+													   max="32"
+													   value="<?php echo esc_attr( (string) all_in_one_invite_codes_code_length() ); ?>">
 											</td>
 										</tr>
 										</tbody>

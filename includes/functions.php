@@ -18,19 +18,53 @@ function all_in_one_invite_codes_md5( $post_id = false ) {
 		$post_id = $post->ID;
 	}
 
-	$md5                             = get_post_meta( $post_id, 'tk_all_in_one_invite_code', true );
-	$all_in_one_invite_codes_general = get_option( 'all_in_one_invite_codes_general' );
-	$code_length                     = $all_in_one_invite_codes_general['character_length'] ?? 5;
+	$md5 = get_post_meta( $post_id, 'tk_all_in_one_invite_code', true );
 
 	if ( ! $md5 ) {
-		$md5 = substr( md5( time() * wp_rand() ), 0, $code_length );
+		$md5 = all_in_one_invite_codes_generate_code_string();
 	}
 
-	if ( ! $md5 ) {
-		$md5 = substr( md5( time() * wp_rand() ), 0, 24 );
-	}
 	$md5 = sanitize_key( $md5 );
 	return $md5;
+}
+
+/**
+ * Length of newly generated invite codes. Codes that exist already keep
+ * working whatever their length, and codes typed by hand are not checked.
+ *
+ * The settings page saved 5 characters as the default, so shorter saved values
+ * are raised to 12. Use the filter to choose another length.
+ *
+ * @return int Between 5 and 32 characters.
+ */
+function all_in_one_invite_codes_code_length() {
+	$general = get_option( 'all_in_one_invite_codes_general' );
+	$length  = is_array( $general ) && ! empty( $general['character_length'] ) ? absint( $general['character_length'] ) : 12;
+	$length  = max( 12, $length );
+
+	/**
+	 * Length of newly generated invite codes.
+	 *
+	 * @param int $length Number of characters, 12 by default.
+	 */
+	$length = (int) apply_filters( 'all_in_one_invite_codes_code_length', $length );
+
+	return min( 32, max( 5, $length ) );
+}
+
+/**
+ * Generate a new random invite code string (lowercase hexadecimal).
+ *
+ * @return string
+ */
+function all_in_one_invite_codes_generate_code_string() {
+	try {
+		$random = bin2hex( random_bytes( 16 ) );
+	} catch ( Exception $e ) {
+		$random = md5( wp_generate_password( 32, true, true ) . microtime() );
+	}
+
+	return substr( $random, 0, all_in_one_invite_codes_code_length() );
 }
 
 /**
