@@ -60,7 +60,12 @@ function all_in_one_invite_codes_create_code() {
 
 	$email          = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 	$generate_codes = isset( $_POST['generate_codes'] ) ? absint( wp_unslash( $_POST['generate_codes'] ) ) : 0;
+	$generate_codes = all_in_one_invite_codes_limit_generate_codes( $generate_codes, $user_id );
 	$type           = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : 'any';
+
+	if ( ! empty( $email ) && all_in_one_invite_codes_invites_left_today( $user_id ) < 1 ) {
+		wp_send_json( array( 'error' => esc_html( all_in_one_invite_codes_daily_invite_limit_message() ) ) );
+	}
 
 	switch ( $type ) {
 		case 'any':
@@ -121,6 +126,8 @@ function all_in_one_invite_codes_create_code() {
 		if ( ! $send ) {
 			wp_send_json( array( 'error' => esc_html__( 'Invite could not be sent. Please contact support.', 'all-in-one-invite-codes' ) ) );
 		}
+
+		all_in_one_invite_codes_count_sent_invites( 1, $user_id );
 	}
 
 	wp_send_json( array( 'message' => esc_html__( 'Invite sent successfully.', 'all-in-one-invite-codes' ) ) );
