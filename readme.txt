@@ -4,7 +4,7 @@ Tags: registration, invite only, invite codes
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.7-beta.1
+Stable tag: 1.3.7
 License: GPL 3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -107,6 +107,17 @@ Yes. The paid BuddyPress add-on works with BuddyPress and BuddyBoss.
 6. eMail Form
 
 == Changelog ==
+= 1.3.7 - 3 Dec 2026 =
+* New invite codes are now 12 characters long. Existing codes keep working.
+* Added a limit on failed invite code attempts: after 10 wrong invite codes from one IP address within an hour, that address cannot use invite codes for an hour. If your site is behind a proxy or CDN that hides visitor IP addresses, turn the limit off with the new "Limit failed invite code attempts" option in General Settings, or see the FAQ.
+* Members can now send up to 20 invitations per day. Administrators are not limited. Use the `all_in_one_invite_codes_daily_invite_limit` filter to change it.
+* The number of new invite codes a member sets on a code is now limited to the amount in the General settings. Administrators are not limited.
+* The unassigned codes shortcode now lists only codes that can still be used.
+* Invite codes are no longer exposed in the REST API.
+* Fixed invites going out with an empty subject and message, and new codes giving no follow-up codes, on sites where the settings had never been saved.
+* Fixed the `[all_in_one_invite_codes_create]` shortcode showing above the page on block themes.
+* Tested up to WordPress 7.2.
+
 = 1.3.6 - 20 Nov 2026 =
 * Security: only administrators can create and edit invite codes in wp-admin. To allow other roles, use the `all_in_one_invite_codes_manage_codes_capability` filter.
 * Security: disabled multiple use invite codes now stop working.
