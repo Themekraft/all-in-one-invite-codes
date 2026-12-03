@@ -89,7 +89,7 @@ function all_in_one_invite_codes_create_code() {
 	update_post_meta( $new_code_id, 'all_in_one_invite_codes_options', $all_in_one_invite_codes_new_options );
 
 	if ( ! empty( $email ) ) {
-		$all_in_one_invite_codes_mail_templates = get_option( 'all_in_one_invite_codes_mail_templates' );
+		$all_in_one_invite_codes_mail_templates = all_in_one_invite_codes_mail_templates();
 		$subject   = isset( $all_in_one_invite_codes_mail_templates['subject'] )
 			? wp_kses_post( $all_in_one_invite_codes_mail_templates['subject'] )
 			: __( "You've Been Invited!", 'all-in-one-invite-codes' );

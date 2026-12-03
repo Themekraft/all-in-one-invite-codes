@@ -170,11 +170,7 @@ function all_in_one_invite_codes_settings_page_tabs_content() {
 					$all_in_one_invite_codes_general = get_option( 'all_in_one_invite_codes_general' );
 
 					if ( empty( $all_in_one_invite_codes_general ) ) {
-						$all_in_one_invite_codes_general = array(
-							'default_registration'  => 'enabled',
-							'generate_codes_amount' => '5',
-							'character_length'      => '12',
-						);
+						$all_in_one_invite_codes_general = all_in_one_invite_codes_general_defaults();
 						add_option( 'all_in_one_invite_codes_general', $all_in_one_invite_codes_general, '', 'yes' );
 					}
 					
@@ -273,14 +269,12 @@ function all_in_one_invite_codes_settings_page_tabs_content() {
 				case 'mail':
 					$all_in_one_invite_codes_mail_templates = get_option( 'all_in_one_invite_codes_mail_templates' );
 
-					if( empty( $all_in_one_invite_codes_mail_templates ) ){
-						$all_in_one_invite_codes_mail_templates                 = array();
-						$all_in_one_invite_codes_mail_templates['subject']      = 'Invite code';
-						$all_in_one_invite_codes_mail_templates['message_text'] = 'You got an invite from the site [site_name]. Please use this link to register with your invite code [invite_link]';
+					if ( empty( $all_in_one_invite_codes_mail_templates ) ) {
+						$all_in_one_invite_codes_mail_templates = all_in_one_invite_codes_mail_templates_defaults();
 						add_option( 'all_in_one_invite_codes_mail_templates', $all_in_one_invite_codes_mail_templates, '', 'yes' );
 					}
 
-					$message_text_default = __( 'You got an invite from the site [site_name]. Please use this link to register with your invite code [invite_link]', 'all-in-one-invite-codes' );
+					$message_text_default = all_in_one_invite_codes_mail_templates_defaults()['message_text'];
 					?>
 					<div class="metabox-holder">
 						<div class="postbox all_in_one_invite_codes-metabox">
