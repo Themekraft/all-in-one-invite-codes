@@ -44,6 +44,10 @@ function all_in_one_invite_codes_send_invite() {
 		wp_send_json( array( 'error' => esc_html__( 'Invite could not be sent: the destination email is empty.', 'all-in-one-invite-codes' ) ) );
 	}
 
+	if ( all_in_one_invite_codes_invites_left_today() < 1 ) {
+		wp_send_json( array( 'error' => esc_html( all_in_one_invite_codes_daily_invite_limit_message() ) ) );
+	}
+
 	$invite_code = get_post_meta( $post_id, 'tk_all_in_one_invite_code', true );
 
 	// Replace shortcodes with the actual values.
@@ -76,6 +80,8 @@ function all_in_one_invite_codes_send_invite() {
 	if ( ! $send ) {
 		wp_send_json( array( 'error' => esc_html__( 'Invite could not be sent. Please contact support.', 'all-in-one-invite-codes' ) ) );
 	}
+
+	all_in_one_invite_codes_count_sent_invites();
 
 	// Bind the recipient email to the code only after a successful send, so a delivery
 	// failure doesn't permanently lock the code to an address it never reached.
