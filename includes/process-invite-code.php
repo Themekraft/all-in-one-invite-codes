@@ -38,11 +38,15 @@ function all_in_one_invite_codes_validate_code( $code, $user_email = '', $type =
  *                                                    refused afterwards. `attempts` 0 disables the limit.
  */
 function all_in_one_invite_codes_failed_attempts_settings() {
+	$general  = get_option( 'all_in_one_invite_codes_general' );
+	$attempts = is_array( $general ) && isset( $general['failed_attempts_limit'] ) && 'disabled' === $general['failed_attempts_limit'] ? 0 : 10;
+
 	/**
 	 * Limit on failed invite code attempts per IP address.
 	 *
 	 * @param array $settings {
-	 *     @type int $attempts Failed attempts allowed, 10 by default. 0 disables the limit.
+	 *     @type int $attempts Failed attempts allowed, 10 by default, 0 when the limit is disabled in the settings.
+	 *                         0 disables the limit.
 	 *     @type int $window   Seconds in which the attempts are counted, one hour by default.
 	 *     @type int $lockout  Seconds the IP address is refused once it reached the limit, one hour by default.
 	 * }
@@ -50,7 +54,7 @@ function all_in_one_invite_codes_failed_attempts_settings() {
 	$settings = apply_filters(
 		'all_in_one_invite_codes_failed_attempts_limit',
 		array(
-			'attempts' => 10,
+			'attempts' => $attempts,
 			'window'   => HOUR_IN_SECONDS,
 			'lockout'  => HOUR_IN_SECONDS,
 		)

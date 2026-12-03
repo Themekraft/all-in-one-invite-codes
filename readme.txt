@@ -74,6 +74,10 @@ Yes. Set it per code.
 
 Yes. The invite code field is added to the default WordPress registration form.
 
+= Why does a visitor see "Too many attempts, please try again later"? =
+
+After 10 wrong invite codes from the same IP address within an hour, that address cannot use invite codes for one hour. If your site is behind a proxy or CDN that does not pass the visitor's IP address to WordPress, all visitors share one address and can block each other. Ask your host to pass the real visitor IP, return it with the `all_in_one_invite_codes_client_ip` filter, or turn off "Limit failed invite code attempts" in Invite Codes > Settings > General Settings. Developers can change the numbers with the `all_in_one_invite_codes_failed_attempts_limit` filter.
+
 = Can a code be used more than once? =
 
 Yes. Make a code multi-use and set the number of uses.
