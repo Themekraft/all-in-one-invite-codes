@@ -300,10 +300,68 @@ function all_in_one_invite_codes_daily_invite_limit_message() {
  * Create the code default values
  */
 function all_in_one_invite_codes_options_defaults() {
-	$all_in_one_invite_codes_general = get_option( 'all_in_one_invite_codes_general' );
-
 	return array(
 		'email'          => '',
-		'generate_codes' => isset( $all_in_one_invite_codes_general['generate_codes_amount'] ) ? $all_in_one_invite_codes_general['generate_codes_amount'] : '',
+		'generate_codes' => (string) all_in_one_invite_codes_default_generate_codes(),
 	);
+}
+
+/**
+ * Default General settings. The settings page and plugin activation save them
+ * when the option does not exist yet.
+ *
+ * @return array<string,string>
+ */
+function all_in_one_invite_codes_general_defaults() {
+	return array(
+		'default_registration'  => 'enabled',
+		'generate_codes_amount' => '5',
+		'character_length'      => '12',
+	);
+}
+
+/**
+ * Default mail templates.
+ *
+ * @return array<string,string>
+ */
+function all_in_one_invite_codes_mail_templates_defaults() {
+	return array(
+		'subject'      => __( 'Invite code', 'all-in-one-invite-codes' ),
+		'message_text' => __( 'You got an invite from the site [site_name]. Please use this link to register with your invite code [invite_link]', 'all-in-one-invite-codes' ),
+	);
+}
+
+/**
+ * Saved mail templates, with the defaults for the subject and message when
+ * they were never saved or are empty, so invites never go out blank.
+ *
+ * @return array<string,string>
+ */
+function all_in_one_invite_codes_mail_templates() {
+	$templates = get_option( 'all_in_one_invite_codes_mail_templates' );
+	if ( ! is_array( $templates ) ) {
+		$templates = array();
+	}
+
+	foreach ( all_in_one_invite_codes_mail_templates_defaults() as $key => $value ) {
+		if ( empty( $templates[ $key ] ) ) {
+			$templates[ $key ] = $value;
+		}
+	}
+
+	return $templates;
+}
+
+/**
+ * Save the default General settings and mail templates when they do not exist
+ * yet. Saved settings are never changed.
+ */
+function all_in_one_invite_codes_add_default_options() {
+	if ( false === get_option( 'all_in_one_invite_codes_general' ) ) {
+		add_option( 'all_in_one_invite_codes_general', all_in_one_invite_codes_general_defaults(), '', 'yes' );
+	}
+	if ( false === get_option( 'all_in_one_invite_codes_mail_templates' ) ) {
+		add_option( 'all_in_one_invite_codes_mail_templates', all_in_one_invite_codes_mail_templates_defaults(), '', 'yes' );
+	}
 }

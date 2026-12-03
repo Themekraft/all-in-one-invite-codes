@@ -111,7 +111,7 @@ function all_in_one_invite_codes_list_codes( $attr ) {
 		endwhile;
 		echo '</ul>';
 
-		$all_in_one_invite_codes_mail_templates = get_option( 'all_in_one_invite_codes_mail_templates' )
+		$all_in_one_invite_codes_mail_templates = all_in_one_invite_codes_mail_templates();
 
 		?>
 
@@ -262,6 +262,7 @@ function all_in_one_invite_codes_list_codes_not_assigend( $attr ) {
 
 add_shortcode( 'all_in_one_invite_codes_create', 'all_in_one_invite_codes_create' );
 function all_in_one_invite_codes_create( $attr ) {
+	ob_start();
 
 	$post_id = ( ! empty( $post ) && isset( $post->ID ) ) ? $post->ID : false;
 
@@ -344,4 +345,6 @@ function all_in_one_invite_codes_create( $attr ) {
 
 	// add the nonce check
 	wp_nonce_field( 'all_in_one_invite_codes_options_nonce', 'all_in_one_invite_codes_options_process' );
+
+	return ob_get_clean();
 }

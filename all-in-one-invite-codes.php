@@ -354,7 +354,8 @@ if ( ! class_exists( 'AllinOneInviteCodes' ) ) {
 		 * @since  0.1
 		 */
 		function plugin_activation() {
-
+			require_once __DIR__ . '/includes/functions.php';
+			all_in_one_invite_codes_add_default_options();
 		}
 
 		/**

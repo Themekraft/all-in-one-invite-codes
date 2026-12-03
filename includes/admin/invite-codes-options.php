@@ -238,7 +238,7 @@ function all_in_one_invite_codes_save_options( $post_id, $post ) {
 
 		}
 		$tk_invite_code                         = sanitize_key( wp_unslash( $_POST['tk_all_in_one_invite_code'] ) );
-		$all_in_one_invite_codes_mail_templates = get_option( 'all_in_one_invite_codes_mail_templates' );
+		$all_in_one_invite_codes_mail_templates = all_in_one_invite_codes_mail_templates();
 
 		$subject   = isset( $all_in_one_invite_codes_mail_templates['subject'] ) ? wp_kses_post( $all_in_one_invite_codes_mail_templates['subject'] ) : __( "You've Been Invited!", 'all-in-one-invite-codes' );
 		$body      = isset( $all_in_one_invite_codes_mail_templates[ $message_text ] ) ? wp_kses_post( $all_in_one_invite_codes_mail_templates[ $message_text ] ) : __( 'You got an invite from the site [site_name]. Please use this link to register with your invite code [invite_link]', 'all-in-one-invite-codes' );
