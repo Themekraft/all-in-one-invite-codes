@@ -96,7 +96,10 @@ function all_in_one_invite_codes_sanitize_general( $input ) {
 		$out['generate_codes_amount'] = (string) absint( $input['generate_codes_amount'] );
 	}
 	if ( isset( $input['character_length'] ) ) {
-		$out['character_length'] = (string) max( 5, absint( $input['character_length'] ) );
+		$out['character_length'] = (string) min( 32, max( 12, absint( $input['character_length'] ) ) );
+	}
+	if ( isset( $input['failed_attempts_limit'] ) ) {
+		$out['failed_attempts_limit'] = 'disabled' === $input['failed_attempts_limit'] ? 'disabled' : 'enabled';
 	}
 	// Added to this form by All in One Invite Codes WooCommerce.
 	if ( isset( $input['woo_registration'] ) ) {
@@ -170,7 +173,7 @@ function all_in_one_invite_codes_settings_page_tabs_content() {
 						$all_in_one_invite_codes_general = array(
 							'default_registration'  => 'enabled',
 							'generate_codes_amount' => '5',
-							'character_length'      => '5',
+							'character_length'      => '12',
 						);
 						add_option( 'all_in_one_invite_codes_general', $all_in_one_invite_codes_general, '', 'yes' );
 					}
@@ -236,8 +239,24 @@ function all_in_one_invite_codes_settings_page_tabs_content() {
 												<input type="number"
 													   name="all_in_one_invite_codes_general[character_length]"
 													   id="all_in_one_invite_codes_general_character_length"
-													   min="5"
-													   value="<?php echo isset( $all_in_one_invite_codes_general['character_length'] ) ? esc_attr( $all_in_one_invite_codes_general['character_length'] ) : '5'; ?>">
+													   min="12"
+													   max="32"
+													   value="<?php echo esc_attr( (string) all_in_one_invite_codes_code_length() ); ?>">
+											</td>
+										</tr>
+										<tr valign="top">
+											<th scope="row" valign="top">
+												<?php esc_html_e( 'Limit failed invite code attempts', 'all-in-one-invite-codes' ); ?>
+											</th>
+											<td>
+												<?php
+												$failed_attempts_limit = isset( $all_in_one_invite_codes_general['failed_attempts_limit'] ) ? $all_in_one_invite_codes_general['failed_attempts_limit'] : 'enabled';
+												?>
+												<select name="all_in_one_invite_codes_general[failed_attempts_limit]" id="all_in_one_invite_codes_general_failed_attempts_limit">
+													<option value="enabled" <?php selected( $failed_attempts_limit, 'enabled' ); ?>><?php esc_html_e( 'Enable', 'all-in-one-invite-codes' ); ?></option>
+													<option value="disabled" <?php selected( $failed_attempts_limit, 'disabled' ); ?>><?php esc_html_e( 'Disable', 'all-in-one-invite-codes' ); ?></option>
+												</select>
+												<p class="description"><?php esc_html_e( 'Blocks a visitor\'s IP address for one hour after 10 wrong invite codes. Disable it if your site is behind a proxy or CDN that hides visitor IP addresses, because all visitors would then share one address.', 'all-in-one-invite-codes' ); ?></p>
 											</td>
 										</tr>
 										</tbody>

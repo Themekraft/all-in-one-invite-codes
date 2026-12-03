@@ -18,19 +18,53 @@ function all_in_one_invite_codes_md5( $post_id = false ) {
 		$post_id = $post->ID;
 	}
 
-	$md5                             = get_post_meta( $post_id, 'tk_all_in_one_invite_code', true );
-	$all_in_one_invite_codes_general = get_option( 'all_in_one_invite_codes_general' );
-	$code_length                     = $all_in_one_invite_codes_general['character_length'] ?? 5;
+	$md5 = get_post_meta( $post_id, 'tk_all_in_one_invite_code', true );
 
 	if ( ! $md5 ) {
-		$md5 = substr( md5( time() * wp_rand() ), 0, $code_length );
+		$md5 = all_in_one_invite_codes_generate_code_string();
 	}
 
-	if ( ! $md5 ) {
-		$md5 = substr( md5( time() * wp_rand() ), 0, 24 );
-	}
 	$md5 = sanitize_key( $md5 );
 	return $md5;
+}
+
+/**
+ * Length of newly generated invite codes. Codes that exist already keep
+ * working whatever their length, and codes typed by hand are not checked.
+ *
+ * The settings page saved 5 characters as the default, so shorter saved values
+ * are raised to 12. Use the filter to choose another length.
+ *
+ * @return int Between 5 and 32 characters.
+ */
+function all_in_one_invite_codes_code_length() {
+	$general = get_option( 'all_in_one_invite_codes_general' );
+	$length  = is_array( $general ) && ! empty( $general['character_length'] ) ? absint( $general['character_length'] ) : 12;
+	$length  = max( 12, $length );
+
+	/**
+	 * Length of newly generated invite codes.
+	 *
+	 * @param int $length Number of characters, 12 by default.
+	 */
+	$length = (int) apply_filters( 'all_in_one_invite_codes_code_length', $length );
+
+	return min( 32, max( 5, $length ) );
+}
+
+/**
+ * Generate a new random invite code string (lowercase hexadecimal).
+ *
+ * @return string
+ */
+function all_in_one_invite_codes_generate_code_string() {
+	try {
+		$random = bin2hex( random_bytes( 16 ) );
+	} catch ( Exception $e ) {
+		$random = md5( wp_generate_password( 32, true, true ) . microtime() );
+	}
+
+	return substr( $random, 0, all_in_one_invite_codes_code_length() );
 }
 
 /**
@@ -142,6 +176,124 @@ function all_in_one_invite_codes_replace_shortcode( $string, $shortcode, $value 
 	}
 
 	return $string;
+}
+
+/**
+ * The amount of follow-up codes set in the settings ("How many new Invite Codes
+ * should be generated after a new user is activated?").
+ *
+ * @return int
+ */
+function all_in_one_invite_codes_default_generate_codes() {
+	$general = get_option( 'all_in_one_invite_codes_general' );
+	if ( ! is_array( $general ) || ! isset( $general['generate_codes_amount'] ) || '' === $general['generate_codes_amount'] ) {
+		return 5;
+	}
+
+	return absint( $general['generate_codes_amount'] );
+}
+
+/**
+ * Limit the follow-up codes a member sets on a code they create or send. Only
+ * administrators can go above the amount set in the settings.
+ *
+ * @param mixed $amount  Requested amount of follow-up codes.
+ * @param int   $user_id User creating the code, the current user by default.
+ *
+ * @return int
+ */
+function all_in_one_invite_codes_limit_generate_codes( $amount, $user_id = 0 ) {
+	$amount  = absint( $amount );
+	$user_id = $user_id ? (int) $user_id : get_current_user_id();
+
+	if ( user_can( $user_id, 'manage_options' ) ) {
+		return $amount;
+	}
+
+	/**
+	 * Highest amount of follow-up codes a member can set on a code.
+	 *
+	 * @param int $max     The amount set in the settings.
+	 * @param int $user_id User creating the code.
+	 */
+	$max = (int) apply_filters( 'all_in_one_invite_codes_max_generate_codes', all_in_one_invite_codes_default_generate_codes(), $user_id );
+
+	return min( $amount, max( 0, $max ) );
+}
+
+/**
+ * How many invitations a member can send per day. Administrators have no limit.
+ *
+ * @param int $user_id User id, the current user by default.
+ *
+ * @return int The limit, 0 when there is none.
+ */
+function all_in_one_invite_codes_daily_invite_limit( $user_id = 0 ) {
+	$user_id = $user_id ? (int) $user_id : get_current_user_id();
+	$limit   = user_can( $user_id, 'manage_options' ) ? 0 : 20;
+
+	/**
+	 * How many invitations a member can send per day, counting every invite form.
+	 *
+	 * @param int $limit   20 for members, 0 (no limit) for administrators.
+	 * @param int $user_id User sending the invitations.
+	 */
+	return max( 0, (int) apply_filters( 'all_in_one_invite_codes_daily_invite_limit', $limit, $user_id ) );
+}
+
+/**
+ * How many more invitations a member can send today.
+ *
+ * @param int $user_id User id, the current user by default.
+ *
+ * @return int PHP_INT_MAX when there is no limit.
+ */
+function all_in_one_invite_codes_invites_left_today( $user_id = 0 ) {
+	$user_id = $user_id ? (int) $user_id : get_current_user_id();
+	$limit   = all_in_one_invite_codes_daily_invite_limit( $user_id );
+	if ( 0 === $limit ) {
+		return PHP_INT_MAX;
+	}
+
+	$sent = get_user_meta( $user_id, 'all_in_one_invite_codes_invites_sent', true );
+	$used = is_array( $sent ) && isset( $sent['day'], $sent['count'] ) && wp_date( 'Y-m-d' ) === $sent['day'] ? (int) $sent['count'] : 0;
+
+	return max( 0, $limit - $used );
+}
+
+/**
+ * Count invitations a member sent today.
+ *
+ * @param int $count   Invitations sent.
+ * @param int $user_id User id, the current user by default.
+ */
+function all_in_one_invite_codes_count_sent_invites( $count = 1, $user_id = 0 ) {
+	$user_id = $user_id ? (int) $user_id : get_current_user_id();
+	if ( ! $user_id || $count < 1 ) {
+		return;
+	}
+
+	$today = wp_date( 'Y-m-d' );
+	$sent  = get_user_meta( $user_id, 'all_in_one_invite_codes_invites_sent', true );
+	$used  = is_array( $sent ) && isset( $sent['day'], $sent['count'] ) && $today === $sent['day'] ? (int) $sent['count'] : 0;
+
+	update_user_meta(
+		$user_id,
+		'all_in_one_invite_codes_invites_sent',
+		array(
+			'day'   => $today,
+			'count' => $used + (int) $count,
+		)
+	);
+}
+
+/**
+ * Message shown when a member has no invitations left today.
+ *
+ * @return string
+ */
+function all_in_one_invite_codes_daily_invite_limit_message() {
+	return __( 'You have reached the daily limit of invitations. Please try again tomorrow.', 'all-in-one-invite-codes' );
 }
 
 /**
