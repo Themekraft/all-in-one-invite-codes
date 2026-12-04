@@ -152,7 +152,11 @@ function all_in_one_invite_code_registration_save( $user_id ) {
 
 	// get the invite code options
 	$all_in_one_invite_codes_options = get_post_meta( $post_parent_post_id, 'all_in_one_invite_codes_options', true );
-	$is_multiple_use                 = isset( $all_in_one_invite_codes_options['multiple_use'] ) ? true : false;
+	// Codes created outside the invite code editor have no options yet.
+	if ( ! is_array( $all_in_one_invite_codes_options ) ) {
+		$all_in_one_invite_codes_options = array();
+	}
+	$is_multiple_use                = isset( $all_in_one_invite_codes_options['multiple_use'] ) ? true : false;
 	if ( $is_multiple_use ) {
 		$code_amount = isset( $all_in_one_invite_codes_options['generate_codes'] ) ? intval( $all_in_one_invite_codes_options['generate_codes'] ) : 0;
 		if ( $code_amount > 0 ) {
