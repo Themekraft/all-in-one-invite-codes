@@ -205,7 +205,7 @@ if ( ! class_exists( 'AllinOneInviteCodes' ) ) {
 			 * @filter: all_in_one_invite_codes_set_globals
 			 *
 			 */
-			$all_in_one_invite_codes = apply_filters_deprecated( 'tk_all_in_one_invite_codes_set_globals', array( get_option( 'tk_all_in_one_invite_codes_options' ) ), '1.3.6', 'all_in_one_invite_codes_set_globals' );
+			$all_in_one_invite_codes = apply_filters_deprecated( 'tk_all_in_one_invite_codes_set_globals', array( get_option( 'tk_all_in_one_invite_codes_options' ) ), '1.3.8', 'all_in_one_invite_codes_set_globals' );
 			$all_in_one_invite_codes = apply_filters( 'all_in_one_invite_codes_set_globals', $all_in_one_invite_codes );
 
 			return $all_in_one_invite_codes;
